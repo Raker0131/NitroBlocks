@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<SyntaxDefinition name="INI" extensions=".ini;.cfg;.conf;.toml"
+                  xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
+  <Color name="Comment" foreground="#008000" />
+  <Color name="Section" foreground="#8000FF" fontWeight="bold" />
+  <Color name="Key" foreground="#0000FF" />
+  <Color name="String" foreground="#808080" />
+
+  <RuleSet>
+    <Span color="Comment" begin="^\s*[;#]" />
+    <Rule color="Section">^\s*\[[^\]]*\]</Rule>
+    <Rule color="Key">^\s*[^=\s\[;#][^=]*(?==)</Rule>
+    <Span color="String" begin="&quot;" end="&quot;" />
+  </RuleSet>
+</SyntaxDefinition>

@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- The NitroBlocks community site: accounts, shared games, likes, favorites, follows, comments and reports.
+       It shares the DS emulator with NitroBlocks Studio (../NitroBlocks/Nds/Emu) to make each game's picture. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <RootNamespace>NitroBlocks.Site</RootNamespace>
+    <AssemblyName>NitroBlocksSite</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <Content Update="wwwroot/**" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.11" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../NitroBlocks/Nds/Emu/*.cs;../NitroBlocks/Nds/ImaAdpcm.cs;../NitroBlocks/Nds/Code/Disassembler.cs" LinkBase="Shared" />
+  </ItemGroup>
+  <!-- The web player (../NitroBlocksWeb, built with "dotnet publish -c Release" there) is copied into wwwroot/player. -->
+  <PropertyGroup><PlayerOut>$(MSBuildThisFileDirectory)../NitroBlocksWeb/bin/Release/net8.0/publish/wwwroot/</PlayerOut></PropertyGroup>
+  <Target Name="CopyPlayer" BeforeTargets="AssignTargetPaths;ResolveStaticWebAssetsInputs">
+    <Warning Condition="!Exists('$(PlayerOut)index.html')" Text="The web player isn't built yet: run 'dotnet publish -c Release' in ../NitroBlocksWeb. Games will only be downloadable." />
+    <ItemGroup>
+      <PlayerFile Include="$(PlayerOut)**/*" Exclude="$(PlayerOut)games/**" />
+    </ItemGroup>
+    <Copy SourceFiles="@(PlayerFile)" DestinationFiles="@(PlayerFile->'$(MSBuildThisFileDirectory)wwwroot/player/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

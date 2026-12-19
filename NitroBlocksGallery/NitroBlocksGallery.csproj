@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Builds the GitHub Pages game gallery from community/games. Shares the DS emulator with NitroBlocks Studio
+       (to make each game's picture) and the picture maker with the community site. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <RootNamespace>NitroBlocks.Gallery</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../NitroBlocks/Nds/Emu/*.cs;../NitroBlocks/Nds/ImaAdpcm.cs;../NitroBlocks/Nds/Code/Disassembler.cs;../NitroBlocksSite/Thumbnails.cs" LinkBase="Shared" />
+  </ItemGroup>
+</Project>

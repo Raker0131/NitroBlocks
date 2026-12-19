@@ -1,0 +1,6 @@
+* text=auto
+*.nds binary
+*.nbgame binary
+*.png binary
+*.gif binary
+*.ico binary

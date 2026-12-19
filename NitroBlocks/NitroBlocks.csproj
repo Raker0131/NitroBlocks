@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>NitroBlocksStudio</AssemblyName>
+    <RootNamespace>NitroBlocks</RootNamespace>
+    <Product>NitroBlocks Studio</Product>
+    <Version>1.1.0</Version>
+    <Company>NitroBlocks community</Company>
+    <Description>NitroBlocks Studio</Description>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AvalonEdit" Version="6.3.0.90" />
+    <PackageReference Include="NAudio" Version="2.2.1" />
+    <PackageReference Include="NVorbis" Version="0.10.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="Installer\**;dist\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\app.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Highlighting\*.xshd" LogicalName="Highlighting.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Game\Engine\*.nc" LogicalName="Engine.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

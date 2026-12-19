@@ -1,0 +1,427 @@
+<UserControl x:Class="NitroBlocks.Views.ConverterView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FontFamily="Segoe UI" FontSize="12" AllowDrop="True" Drop="View_Drop" DragOver="View_DragOver">
+    <UserControl.Resources>
+        <FontFamily x:Key="IconFont">Segoe MDL2 Assets</FontFamily>
+        <DrawingBrush x:Key="Checker" TileMode="Tile" Viewport="0,0,16,16" ViewportUnits="Absolute">
+            <DrawingBrush.Drawing>
+                <DrawingGroup>
+                    <GeometryDrawing Brush="#FFFFFF" Geometry="M0,0 H16 V16 H0Z"/>
+                    <GeometryDrawing Brush="#E6E6E6" Geometry="M0,0 H8 V8 H0Z M8,8 H16 V16 H8Z"/>
+                </DrawingGroup>
+            </DrawingBrush.Drawing>
+        </DrawingBrush>
+        <Style x:Key="Step" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,14,0,6"/>
+        </Style>
+        <Style x:Key="Label" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource T.555555}"/>
+            <Setter Property="Margin" Value="0,6,0,2"/>
+        </Style>
+        <Style x:Key="Kind" TargetType="RadioButton">
+            <Setter Property="GroupName" Value="Kind"/>
+            <Setter Property="Margin" Value="0,2"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Bd" Background="{DynamicResource T.FFFFFF}" BorderBrush="{DynamicResource T.DDDDDD}" BorderThickness="1" CornerRadius="5" Padding="8,6">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource T.A9C8EA}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource T.EAF3FC}"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource T.3C9CDC}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid x:Name="Parts">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="310" MinWidth="250"/>
+            <ColumnDefinition Width="5"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ============================================== options -->
+        <ScrollViewer Background="{DynamicResource T.F7F7F7}" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="14,8,14,14">
+                <TextBlock Text="Convert for DS" FontSize="18" FontWeight="SemiBold" Margin="0,4,0,2"/>
+                <TextBlock Text="Turn your own pictures, animations, fonts, sounds, music and text into files a DS game can use." TextWrapping="Wrap" Foreground="{DynamicResource T.666666}"/>
+
+                <TextBlock Style="{StaticResource Step}" Text="1. What do you want to make?"/>
+                <RadioButton x:Name="KindBg" Style="{StaticResource Kind}" IsChecked="True" Checked="Kind_Checked">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Left" FontFamily="{StaticResource IconFont}" Text="&#xEB9F;" FontSize="18" Foreground="{DynamicResource T.3C9CDC}" Margin="0,2,10,0"/>
+                        <StackPanel>
+                            <TextBlock Text="Background" FontWeight="SemiBold"/>
+                            <TextBlock Text="A full screen picture behind everything" Foreground="{DynamicResource T.707070}" FontSize="11"/>
+                        </StackPanel>
+                    </DockPanel>
+                </RadioButton>
+                <RadioButton x:Name="KindSprite" Style="{StaticResource Kind}" Checked="Kind_Checked">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Left" FontFamily="{StaticResource IconFont}" Text="&#xE7FC;" FontSize="18" Foreground="{DynamicResource T.E67E22}" Margin="0,2,10,0"/>
+                        <StackPanel>
+                            <TextBlock Text="Sprite or animation" FontWeight="SemiBold"/>
+                            <TextBlock Text="A character or object that moves (GIFs too)" Foreground="{DynamicResource T.707070}" FontSize="11"/>
+                        </StackPanel>
+                    </DockPanel>
+                </RadioButton>
+                <RadioButton x:Name="KindTiles" Style="{StaticResource Kind}" Checked="Kind_Checked">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Left" FontFamily="{StaticResource IconFont}" Text="&#xE80A;" FontSize="18" Foreground="{DynamicResource T.16A085}" Margin="0,2,10,0"/>
+                        <StackPanel>
+                            <TextBlock Text="Tile sheet" FontWeight="SemiBold"/>
+                            <TextBlock Text="8×8 pieces to build levels and maps with" Foreground="{DynamicResource T.707070}" FontSize="11"/>
+                        </StackPanel>
+                    </DockPanel>
+                </RadioButton>
+                <RadioButton x:Name="KindTexture" Style="{StaticResource Kind}" Checked="Kind_Checked">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Left" FontFamily="{StaticResource IconFont}" Text="&#xF158;" FontSize="18" Foreground="{DynamicResource T.5664CC}" Margin="0,2,10,0"/>
+                        <StackPanel>
+                            <TextBlock Text="3D texture" FontWeight="SemiBold"/>
+                            <TextBlock Text="A picture to wrap around a 3D model" Foreground="{DynamicResource T.707070}" FontSize="11"/>
+                        </StackPanel>
+                    </DockPanel>
+                </RadioButton>
+                <RadioButton x:Name="KindFont" Style="{StaticResource Kind}" Checked="Kind_Checked">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Left" FontFamily="{StaticResource IconFont}" Text="&#xE8D2;" FontSize="18" Foreground="{DynamicResource T.C0392B}" Margin="0,2,10,0"/>
+                        <StackPanel>
+                            <TextBlock Text="Font" FontWeight="SemiBold"/>
+                            <TextBlock Text="Letters for the game's text, from any font" Foreground="{DynamicResource T.707070}" FontSize="11"/>
+                        </StackPanel>
+                    </DockPanel>
+                </RadioButton>
+                <TextBlock Text="Sound and text" Foreground="{DynamicResource T.808080}" FontSize="11" Margin="2,8,0,2"/>
+                <RadioButton x:Name="KindSfx" Style="{StaticResource Kind}" Checked="Kind_Checked">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Left" FontFamily="{StaticResource IconFont}" Text="&#xE767;" FontSize="18" Foreground="{DynamicResource T.D35400}" Margin="0,2,10,0"/>
+                        <StackPanel>
+                            <TextBlock Text="Sound effect" FontWeight="SemiBold"/>
+                            <TextBlock Text="A short sound: jump, coin, hit, voice line" Foreground="{DynamicResource T.707070}" FontSize="11"/>
+                        </StackPanel>
+                    </DockPanel>
+                </RadioButton>
+                <RadioButton x:Name="KindMusic" Style="{StaticResource Kind}" Checked="Kind_Checked">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Left" FontFamily="{StaticResource IconFont}" Text="&#xE8D6;" FontSize="18" Foreground="{DynamicResource T.16A085}" Margin="0,2,10,0"/>
+                        <StackPanel>
+                            <TextBlock Text="Music from a sound file" FontWeight="SemiBold"/>
+                            <TextBlock Text="MP3, WAV, OGG… for background music" Foreground="{DynamicResource T.707070}" FontSize="11"/>
+                        </StackPanel>
+                    </DockPanel>
+                </RadioButton>
+                <RadioButton x:Name="KindMidi" Style="{StaticResource Kind}" Checked="Kind_Checked">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Left" FontFamily="{StaticResource IconFont}" Text="&#xE189;" FontSize="18" Foreground="{DynamicResource T.8E44AD}" Margin="0,2,10,0"/>
+                        <StackPanel>
+                            <TextBlock Text="Music from MIDI" FontWeight="SemiBold"/>
+                            <TextBlock Text="A small song played with DS instruments" Foreground="{DynamicResource T.707070}" FontSize="11"/>
+                        </StackPanel>
+                    </DockPanel>
+                </RadioButton>
+                <RadioButton x:Name="KindText" Style="{StaticResource Kind}" Checked="Kind_Checked">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Left" FontFamily="{StaticResource IconFont}" Text="&#xE8C1;" FontSize="18" Foreground="{DynamicResource T.2C3E50}" Margin="0,2,10,0"/>
+                        <StackPanel>
+                            <TextBlock Text="Game text" FontWeight="SemiBold"/>
+                            <TextBlock Text="Messages and dialogue for the game (BMG)" Foreground="{DynamicResource T.707070}" FontSize="11"/>
+                        </StackPanel>
+                    </DockPanel>
+                </RadioButton>
+
+                <!-- step 2 -->
+                <TextBlock x:Name="Step2Title" Style="{StaticResource Step}" Text="2. Pick a picture"/>
+                <StackPanel x:Name="PicturePick">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Left" Content="Choose Picture..." Padding="10,4" Click="Browse_Click"/>
+                        <Button x:Name="PartButton" DockPanel.Dock="Left" Content="Crop..." Padding="10,4" Margin="6,0,0,0" IsEnabled="False" Click="Part_Click"
+                                ToolTip="Choose which part of the picture to use, or turn it"/>
+                        <TextBlock x:Name="FileText" Text="or drop one onto this window" Foreground="{DynamicResource T.808080}" Margin="10,0,0,0"
+                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                    </DockPanel>
+                </StackPanel>
+                <StackPanel x:Name="SoundPick" Visibility="Collapsed">
+                    <DockPanel>
+                        <Button x:Name="SoundBrowse" DockPanel.Dock="Left" Content="Choose Sound..." Padding="10,4" Click="SoundBrowse_Click"/>
+                        <TextBlock x:Name="SoundFileText" Text="or drop one onto this window" Foreground="{DynamicResource T.808080}" Margin="10,0,0,0"
+                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                    </DockPanel>
+                </StackPanel>
+                <StackPanel x:Name="TextPick" Visibility="Collapsed">
+                    <TextBlock Text="Type the messages, with an empty line between them, or open a .txt file. A line like [#0] starts message 0."
+                               TextWrapping="Wrap" Foreground="{DynamicResource T.707070}" FontSize="11" Margin="0,0,0,4"/>
+                    <TextBox x:Name="TextInput" Height="130" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"
+                             FontFamily="Consolas" TextChanged="Option_Changed"
+                             Text="Welcome to my DS game!&#x0a;&#x0a;Press A to jump.&#x0a;&#x0a;Thanks for playing!"/>
+                    <Button Content="Open a .txt file..." HorizontalAlignment="Left" Padding="10,3" Margin="0,6,0,0" Click="TextFile_Click"/>
+                </StackPanel>
+                <StackPanel x:Name="FontPick" Visibility="Collapsed">
+                    <ComboBox x:Name="FontFamilyBox" IsEditable="False" SelectionChanged="Option_Changed"/>
+                    <Button Content="Use a .ttf / .otf file instead..." HorizontalAlignment="Left" Padding="10,3" Margin="0,6,0,0" Click="FontFile_Click"/>
+                    <TextBlock x:Name="FontFileText" Foreground="{DynamicResource T.808080}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+
+                <!-- step 3 -->
+                <TextBlock Style="{StaticResource Step}" Text="3. Options"/>
+
+                <StackPanel x:Name="BgOptions">
+                    <TextBlock Style="{StaticResource Label}" Text="Size"/>
+                    <ComboBox x:Name="BgSize" SelectedIndex="0" SelectionChanged="Option_Changed">
+                        <ComboBoxItem Content="One screen (256×192)"/>
+                        <ComboBoxItem Content="Square (256×256)"/>
+                        <ComboBoxItem Content="Wide, scrolls sideways (512×256)"/>
+                        <ComboBoxItem Content="Tall, scrolls up and down (256×512)"/>
+                        <ComboBoxItem Content="Big (512×512)"/>
+                        <ComboBoxItem Content="Keep the picture's own size"/>
+                    </ComboBox>
+                </StackPanel>
+
+                <StackPanel x:Name="FitOptions">
+                    <TextBlock Style="{StaticResource Label}" Text="Fit the picture by"/>
+                    <ComboBox x:Name="FitBox" SelectedIndex="2" SelectionChanged="Option_Changed">
+                        <ComboBoxItem Content="Stretching it"/>
+                        <ComboBoxItem Content="Fitting all of it inside"/>
+                        <ComboBoxItem Content="Filling the space (cuts the edges)"/>
+                        <ComboBoxItem Content="Not resizing (cut from the middle)"/>
+                    </ComboBox>
+                    <CheckBox x:Name="PixelArt" Content="Keep pixels sharp (for pixel art)" Margin="0,8,0,0" Click="Option_Changed"/>
+                </StackPanel>
+
+                <StackPanel x:Name="SpriteOptions" Visibility="Collapsed">
+                    <TextBlock Style="{StaticResource Label}" Text="Frames"/>
+                    <TextBlock x:Name="GifText" Foreground="{DynamicResource T.2B7A3B}" TextWrapping="Wrap" Visibility="Collapsed"/>
+                    <StackPanel x:Name="StripOptions">
+                        <TextBlock Text="If your picture is a strip or sheet of frames, enter one frame's size (0 = the whole picture is one frame):"
+                                   TextWrapping="Wrap" Foreground="{DynamicResource T.707070}" FontSize="11"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                            <TextBlock Text="Width" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <TextBox x:Name="FrameW" Width="50" Text="0" TextChanged="Option_Changed"/>
+                            <TextBlock Text="Height" VerticalAlignment="Center" Margin="14,0,6,0"/>
+                            <TextBox x:Name="FrameH" Width="50" Text="0" TextChanged="Option_Changed"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                            <TextBlock Text="Each frame shows for" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <TextBox x:Name="FrameMs" Width="50" Text="100" TextChanged="Option_Changed"/>
+                            <TextBlock Text="ms" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource Label}" Text="Size"/>
+                    <ComboBox x:Name="SpriteScale" SelectedIndex="1" SelectionChanged="Option_Changed">
+                        <ComboBoxItem Content="Half size"/>
+                        <ComboBoxItem Content="Same size"/>
+                        <ComboBoxItem Content="Double size"/>
+                    </ComboBox>
+                </StackPanel>
+
+                <StackPanel x:Name="TextureOptions" Visibility="Collapsed">
+                    <TextBlock Style="{StaticResource Label}" Text="Size (3D textures must be 8, 16, 32 … pixels)"/>
+                    <StackPanel Orientation="Horizontal">
+                        <ComboBox x:Name="TexW" Width="80" SelectionChanged="Option_Changed"/>
+                        <TextBlock Text="×" VerticalAlignment="Center" Margin="8,0"/>
+                        <ComboBox x:Name="TexH" Width="80" SelectionChanged="Option_Changed"/>
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource Label}" Text="Kind of texture"/>
+                    <ComboBox x:Name="TexFormat" SelectedIndex="1" SelectionChanged="Option_Changed">
+                        <ComboBoxItem Content="4 colors (smallest)" Tag="2"/>
+                        <ComboBoxItem Content="16 colors" Tag="3"/>
+                        <ComboBoxItem Content="256 colors" Tag="4"/>
+                        <ComboBoxItem Content="Compressed (many colors, small)" Tag="5"/>
+                        <ComboBoxItem Content="All colors (biggest)" Tag="7"/>
+                        <ComboBoxItem Content="See-through, 32 colors × 8 levels" Tag="1"/>
+                        <ComboBoxItem Content="See-through, 8 colors × 32 levels" Tag="6"/>
+                    </ComboBox>
+                </StackPanel>
+
+                <StackPanel x:Name="ColorOptions">
+                    <TextBlock Style="{StaticResource Label}" Text="Colors"/>
+                    <ComboBox x:Name="ColorsBox" SelectedIndex="0" SelectionChanged="Option_Changed">
+                        <ComboBoxItem Content="16 colors (smaller, most common)"/>
+                        <ComboBoxItem Content="256 colors (better for photos)"/>
+                    </ComboBox>
+                </StackPanel>
+                <CheckBox x:Name="Dither" Content="Smooth color steps (dithering)" Margin="0,8,0,0" Click="Option_Changed"/>
+                <CheckBox x:Name="ReuseFlipped" Content="Reuse mirrored tiles (saves space)" IsChecked="True" Margin="0,6,0,0" Click="Option_Changed"/>
+
+                <StackPanel x:Name="SoundOptions" Visibility="Collapsed">
+                    <TextBlock Style="{StaticResource Label}" Text="Quality (samples a second)"/>
+                    <ComboBox x:Name="SoundRate" SelectedIndex="2" SelectionChanged="Option_Changed">
+                        <ComboBoxItem Content="32,728 (the DS's best)" Tag="32728"/>
+                        <ComboBoxItem Content="22,050 (good)" Tag="22050"/>
+                        <ComboBoxItem Content="16,384 (most games)" Tag="16384"/>
+                        <ComboBoxItem Content="11,025 (small)" Tag="11025"/>
+                        <ComboBoxItem Content="8,192 (tiny, like a phone)" Tag="8192"/>
+                    </ComboBox>
+                    <TextBlock Style="{StaticResource Label}" Text="Kind"/>
+                    <ComboBox x:Name="SoundType" SelectedIndex="2" SelectionChanged="Option_Changed">
+                        <ComboBoxItem Content="8-bit (small, a little noisy)"/>
+                        <ComboBoxItem Content="16-bit (best, 4× bigger than ADPCM)"/>
+                        <ComboBoxItem Content="ADPCM (compressed, used by most games)"/>
+                    </ComboBox>
+                    <CheckBox x:Name="SoundStereo" Content="Stereo (twice the size)" Margin="0,8,0,0" Click="Option_Changed"/>
+                    <CheckBox x:Name="SoundNormalize" Content="Make it as loud as possible without crackling" IsChecked="True" Margin="0,6,0,0" Click="Option_Changed"/>
+                    <CheckBox x:Name="SoundTrim" Content="Cut off silence at the start and end" IsChecked="True" Margin="0,6,0,0" Click="Option_Changed"/>
+                </StackPanel>
+                <StackPanel x:Name="LoopOptions" Visibility="Collapsed">
+                    <CheckBox x:Name="SoundLoop" Content="Loop (play again and again)" Margin="0,8,0,0" Click="Option_Changed"/>
+                    <StackPanel x:Name="LoopStartPanel" Orientation="Horizontal" Margin="20,4,0,0">
+                        <TextBlock Text="Go back to" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <TextBox x:Name="LoopStart" Width="50" Text="0" TextChanged="Option_Changed"/>
+                        <TextBlock Text="seconds" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                    </StackPanel>
+                </StackPanel>
+                <StackPanel x:Name="TextOptions" Visibility="Collapsed">
+                    <TextBlock Style="{StaticResource Label}" Text="Letters are stored as"/>
+                    <ComboBox x:Name="TextEncoding" SelectedIndex="0" SelectionChanged="Option_Changed">
+                        <ComboBoxItem Content="UTF-16 (any language, most DS games)" Tag="2"/>
+                        <ComboBoxItem Content="Western (1252, smaller)" Tag="1"/>
+                        <ComboBoxItem Content="Shift-JIS (Japanese games)" Tag="3"/>
+                        <ComboBoxItem Content="UTF-8" Tag="4"/>
+                    </ComboBox>
+                </StackPanel>
+
+                <StackPanel x:Name="FontOptions" Visibility="Collapsed">
+                    <TextBlock Style="{StaticResource Label}" Text="Letter height"/>
+                    <DockPanel>
+                        <TextBlock x:Name="FontSizeText" DockPanel.Dock="Right" Width="44" TextAlignment="Right" VerticalAlignment="Center"/>
+                        <Slider x:Name="FontSizeSlider" Minimum="8" Maximum="32" Value="12" IsSnapToTickEnabled="True" TickFrequency="1" ValueChanged="FontSize_Changed"/>
+                    </DockPanel>
+                    <CheckBox x:Name="FontBold" Content="Bold" Margin="0,6,0,0" Click="Option_Changed"/>
+                    <TextBlock Style="{StaticResource Label}" Text="Edges"/>
+                    <ComboBox x:Name="FontShades" SelectedIndex="0" SelectionChanged="Option_Changed">
+                        <ComboBoxItem Content="Sharp (2 shades, classic DS look)"/>
+                        <ComboBoxItem Content="Smooth (4 shades)"/>
+                    </ComboBox>
+                    <TextBlock Style="{StaticResource Label}" Text="Letters to include"/>
+                    <ComboBox x:Name="FontChars" SelectedIndex="0" SelectionChanged="Option_Changed"/>
+                    <TextBlock Style="{StaticResource Label}" Text="Sample text"/>
+                    <TextBox x:Name="FontSample" Height="54" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"
+                             Text="Hello! Welcome to my DS game.&#x0a;Press A to start." TextChanged="Option_Changed"/>
+                </StackPanel>
+
+                <!-- step 4 -->
+                <TextBlock Style="{StaticResource Step}" Text="4. Save"/>
+                <TextBlock Style="{StaticResource Label}" Text="Name for the DS files" Margin="0,0,0,2"/>
+                <TextBox x:Name="NameBox" Text="picture" TextChanged="Option_Changed"/>
+                <Button x:Name="SaveButton" Content="Save DS Files..." Padding="12,6" Margin="0,10,0,0" HorizontalAlignment="Left"
+                        FontWeight="SemiBold" Click="Save_Click" IsEnabled="False"/>
+                <TextBlock x:Name="SaveHint" Text="To put a picture straight into a game, open the game's Images tab and use Replace with Picture."
+                           TextWrapping="Wrap" Foreground="{DynamicResource T.808080}" FontSize="11" Margin="0,10,0,0"/>
+            </StackPanel>
+        </ScrollViewer>
+
+        <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" Background="{DynamicResource T.E4E4E4}"/>
+
+        <!-- ============================================== preview -->
+        <DockPanel Grid.Column="2">
+            <Border DockPanel.Dock="Top" Padding="12,10,12,6">
+                <DockPanel>
+                    <CheckBox x:Name="ShowOriginal" DockPanel.Dock="Right" Content="Show my original" VerticalAlignment="Center" Click="ShowOriginal_Click"/>
+                    <StackPanel>
+                        <TextBlock x:Name="PreviewTitle" Text="How it will look on the DS" FontSize="16" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="PreviewSub" Text="This preview is read back from the real DS files." Foreground="{DynamicResource T.707070}"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource T.E4E4E4}" BorderThickness="0,1,0,1" Padding="12,5" Background="{DynamicResource T.FAFAFA}">
+                <DockPanel>
+                    <TextBlock x:Name="ZoomLabel" Text="Zoom" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource T.555555}"/>
+                    <TextBlock x:Name="ZoomText" DockPanel.Dock="Right" Width="40" VerticalAlignment="Center" TextAlignment="Right"/>
+                    <Button x:Name="SoundPlay" DockPanel.Dock="Right" Width="110" Content="▶ Play sound" Margin="12,0,12,0" Click="SoundPlay_Click" Visibility="Collapsed"/>
+                    <StackPanel x:Name="PlayBar" DockPanel.Dock="Right" Orientation="Horizontal" Margin="12,0,12,0" Visibility="Collapsed">
+                        <Button x:Name="PlayButton" Width="70" Content="▶ Play" Click="Play_Click"/>
+                        <Slider x:Name="FrameSlider" Width="160" Minimum="0" IsSnapToTickEnabled="True" TickFrequency="1" Margin="8,0,0,0"
+                                VerticalAlignment="Center" ValueChanged="FrameSlider_Changed"/>
+                        <TextBlock x:Name="FrameText" Width="80" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <Slider x:Name="ZoomSlider" Minimum="1" Maximum="12" Value="2" IsSnapToTickEnabled="True" TickFrequency="1"
+                            VerticalAlignment="Center" ValueChanged="Zoom_Changed"/>
+                </DockPanel>
+            </Border>
+
+            <!-- facts -->
+            <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource T.E4E4E4}" BorderThickness="0,1,0,0" Padding="12,8" Background="{DynamicResource T.FFFFFF}" MaxHeight="220">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <ItemsControl x:Name="WarningList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{DynamicResource T.FFF4E0}" BorderBrush="{DynamicResource T.F0B860}" BorderThickness="1" CornerRadius="4" Padding="8,5" Margin="0,0,0,6">
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Left" FontFamily="{StaticResource IconFont}" Text="&#xE7BA;" Foreground="{DynamicResource T.C77700}" Margin="0,2,8,0"/>
+                                            <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="About the result" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                <ItemsControl x:Name="FactList">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding StringFormat='•  {0}'}" Foreground="{DynamicResource T.404040}" TextWrapping="Wrap" Margin="0,1"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Margin="12,0,0,0">
+                                <TextBlock Text="Files it makes" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                <ItemsControl x:Name="FileList">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <DockPanel Margin="0,1">
+                                                <TextBlock DockPanel.Dock="Right" Text="{Binding Size}" Foreground="{DynamicResource T.808080}"/>
+                                                <TextBlock Text="{Binding Name}" FontFamily="Consolas" TextTrimming="CharacterEllipsis"/>
+                                            </DockPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <ScrollViewer x:Name="Canvas" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Background="{DynamicResource T.F0F0F0}"
+                          PreviewMouseWheel="Canvas_PreviewMouseWheel">
+                <Grid>
+                    <StackPanel x:Name="ImageStack" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="20">
+                        <Border x:Name="ImageFrame" Background="{StaticResource Checker}" BorderBrush="{DynamicResource T.C8C8C8}" BorderThickness="1" HorizontalAlignment="Center">
+                            <Image x:Name="Big" RenderOptions.BitmapScalingMode="NearestNeighbor" Stretch="None" SnapsToDevicePixels="True"/>
+                        </Border>
+                        <TextBlock x:Name="SecondLabel" Text="Every letter in the font" Margin="0,16,0,4" Foreground="{DynamicResource T.606060}" Visibility="Collapsed"/>
+                        <Border x:Name="SecondFrame" BorderBrush="{DynamicResource T.C8C8C8}" BorderThickness="1" HorizontalAlignment="Center" Visibility="Collapsed">
+                            <Image x:Name="Second" RenderOptions.BitmapScalingMode="NearestNeighbor" Stretch="None" SnapsToDevicePixels="True"/>
+                        </Border>
+                    </StackPanel>
+                    <TextBox x:Name="TextPreview" IsReadOnly="True" FontFamily="Consolas" FontSize="13" Margin="16" Visibility="Collapsed"
+                             VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Background="{DynamicResource T.FFFFFF}"/>
+                    <StackPanel x:Name="Placeholder" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <TextBlock FontFamily="{StaticResource IconFont}" Text="&#xE8AB;" FontSize="44" Foreground="{DynamicResource T.B8B8B8}" HorizontalAlignment="Center"/>
+                        <TextBlock x:Name="PlaceholderText" Text="Choose a picture to see how it will look on the DS."
+                                   Foreground="{DynamicResource T.808080}" FontSize="14" Margin="0,10,0,0" TextWrapping="Wrap" MaxWidth="380" TextAlignment="Center"/>
+                    </StackPanel>
+                </Grid>
+            </ScrollViewer>
+        </DockPanel>
+    </Grid>
+</UserControl>

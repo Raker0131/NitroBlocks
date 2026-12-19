@@ -1,0 +1,19 @@
+# Built files
+bin/
+obj/
+*.user
+.vs/
+
+# The tested builds handed to the user (they go to GitHub Releases instead)
+NitroBlocks Studio/
+
+# Local tools and data
+.claude/
+NitroBlocksSite/data/
+NitroBlocksSite/wwwroot/player/
+NitroBlocksWeb/wwwroot/games/
+_site/
+__pycache__/
+
+# An old picture, not used by the program
+NitroBlocks/slide-preview.gif

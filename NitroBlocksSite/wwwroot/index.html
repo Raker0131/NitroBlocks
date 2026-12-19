@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NitroBlocks Community</title>
+  <link rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <!--
+    The NitroBlocks community site is ONE page. site.js looks at the address after "#" and draws that part:
+      #/                 home: newest, most loved, and games by people you follow
+      #/explore          all games, with search and sorting
+      #/game/12          one game: play it, like, favorite, remix, download, comments
+      #/user/name        someone's games, favorites, followers
+      #/share            share a new game (and #/share?remix=12 for a remix)
+      #/edit/12          change your game
+      #/signin, #/join   sign in, make an account
+      #/mystuff          your games
+      #/admin            reports (admins only)
+      #/help             how sharing and remixing work
+    The server (Program.cs) only answers /api/… requests and hands out these files.
+  -->
+  <header class="top">
+    <a class="brand" href="#/"><img src="favicon.svg" alt="" width="28" height="28"><span>NitroBlocks<b>Community</b></span></a>
+    <nav>
+      <a href="#/explore">Explore</a>
+      <a href="#/share">Share a game</a>
+      <a href="#/help">How it works</a>
+    </nav>
+    <form id="search" role="search"><input name="q" type="search" placeholder="Search games" aria-label="Search games"></form>
+    <div id="account"></div>
+  </header>
+  <main id="page"></main>
+  <footer>
+    NitroBlocks Community · games made with <a href="#/help">NitroBlocks Studio</a> · <a href="#/help">Rules</a>
+  </footer>
+  <script src="site.js"></script>
+</body>
+</html>

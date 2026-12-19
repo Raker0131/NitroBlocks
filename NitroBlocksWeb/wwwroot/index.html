@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <title>NitroBlocks Player</title>
+  <link rel="stylesheet" href="player.css">
+</head>
+<body>
+  <!--
+    NitroBlocks Player: plays NitroBlocks games (.nds) in a web browser.
+    How it fits together:
+      index.html  this page: the two screens, the game list and the buttons for phones
+      player.css  how it looks
+      player.js   starts the emulator, runs 60 pictures a second, sends keys/touch in and draws pictures and sound out
+      _framework/ the DS emulator itself (C#, built to WebAssembly from ../NitroBlocks/Nds/Emu by NitroBlocksPlayer.csproj)
+      games/      the games shown in the list; games/games.json says which ones (made by make-games-list.ps1)
+    Open a game directly with  index.html?game=games/3D/Pebble%20Rally.nds
+  -->
+  <header>
+    <div class="brand"><span class="logo">▣</span> NitroBlocks Player</div>
+    <div class="actions">
+      <label class="button" title="Play a .nds file from your computer">Open a game…<input id="file" type="file" accept=".nds" hidden></label>
+      <button id="pause" class="button" disabled>Pause</button>
+      <button id="restart" class="button" disabled>Restart</button>
+      <button id="mute" class="button" title="Sound on or off">Sound on</button>
+    </div>
+  </header>
+
+  <main>
+    <aside id="list">
+      <h2>Games</h2>
+      <div id="games"><p class="hint">Loading the list…</p></div>
+      <p class="hint">Or drop a .nds file anywhere on this page.</p>
+    </aside>
+
+    <section id="stage">
+      <div id="title">Pick a game</div>
+      <div id="screens">
+        <canvas id="top" width="256" height="192"></canvas>
+        <canvas id="bottom" width="256" height="192"></canvas>
+        <div id="cover"><div id="message">Pick a game from the list to play it here.</div></div>
+      </div>
+      <div id="status"></div>
+    </section>
+
+    <aside id="help">
+      <h2>Keys</h2>
+      <table>
+        <tr><td>D-pad</td><td><kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd></td></tr>
+        <tr><td>A</td><td><kbd>Z</kbd></td></tr>
+        <tr><td>B</td><td><kbd>X</kbd></td></tr>
+        <tr><td>X</td><td><kbd>S</kbd></td></tr>
+        <tr><td>Y</td><td><kbd>A</kbd></td></tr>
+        <tr><td>L</td><td><kbd>Q</kbd></td></tr>
+        <tr><td>R</td><td><kbd>W</kbd></td></tr>
+        <tr><td>Start</td><td><kbd>Enter</kbd></td></tr>
+        <tr><td>Select</td><td><kbd>Backspace</kbd></td></tr>
+        <tr><td>Touch</td><td>click or tap the bottom screen</td></tr>
+      </table>
+      <p class="hint">A game controller works too. The same keys as in NitroBlocks Studio.</p>
+    </aside>
+  </main>
+
+  <!-- Buttons for phones and tablets (only shown on touch screens). -->
+  <div id="pad">
+    <div class="shoulders"><button data-key="9">L</button><button data-key="8">R</button></div>
+    <div class="row">
+      <div class="dpad">
+        <button data-key="6" class="up">▲</button><button data-key="5" class="left">◀</button>
+        <button data-key="4" class="right">▶</button><button data-key="7" class="down">▼</button>
+      </div>
+      <div class="middle"><button data-key="2" class="small">SELECT</button><button data-key="3" class="small">START</button></div>
+      <div class="face">
+        <button data-key="10" class="x">X</button><button data-key="11" class="y">Y</button>
+        <button data-key="0" class="a">A</button><button data-key="1" class="b">B</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="player.js"></script>
+</body>
+</html>

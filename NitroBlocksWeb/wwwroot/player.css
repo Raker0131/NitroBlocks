@@ -1,0 +1,113 @@
+/* NitroBlocks Player look. The main color matches NitroBlocks Studio's red; change --main to recolor the page. */
+:root {
+  --main: #e0463c;
+  --bg: #17181c;
+  --panel: #22242a;
+  --line: #34373f;
+  --text: #e9eaee;
+  --soft: #9a9ea8;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg); color: var(--text);
+  font: 15px/1.4 "Segoe UI", system-ui, sans-serif;
+  display: flex; flex-direction: column;
+}
+header {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 18px; background: var(--panel); border-bottom: 1px solid var(--line);
+}
+.brand { font-weight: 600; font-size: 18px; }
+.logo { color: var(--main); }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.button {
+  background: #30333b; color: var(--text); border: 1px solid var(--line); border-radius: 8px;
+  padding: 7px 14px; font: inherit; cursor: pointer; user-select: none;
+}
+.button:hover:not(:disabled) { border-color: var(--main); }
+.button:disabled { opacity: .45; cursor: default; }
+
+main { flex: 1; display: flex; gap: 18px; padding: 18px; min-height: 0; }
+aside { width: 230px; flex: none; overflow: auto; }
+h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--soft); margin: 0 0 10px; }
+.hint { color: var(--soft); font-size: 13px; }
+
+#games .group { color: var(--soft); font-size: 12px; margin: 14px 0 4px; }
+#games button {
+  display: block; width: 100%; text-align: left; background: none; color: var(--text);
+  border: 0; border-radius: 6px; padding: 6px 10px; font: inherit; cursor: pointer;
+}
+#games button:hover { background: #2b2e35; }
+#games button.on { background: var(--main); color: #fff; }
+
+#stage { flex: 1; display: flex; flex-direction: column; align-items: center; min-width: 0; min-height: 0; }
+#title { font-size: 20px; font-weight: 600; margin-bottom: 10px; }
+#screens {
+  position: relative; display: flex; flex-direction: column; gap: 10px;
+  /* The screens grow with the window but keep the DS shape (each 256 x 192). */
+  height: min(100%, calc(100vh - 170px)); aspect-ratio: 256 / 394; max-width: 100%;
+}
+canvas {
+  width: 100%; flex: 1; min-height: 0; background: #000; border-radius: 4px;
+  image-rendering: pixelated; image-rendering: crisp-edges;
+}
+#bottom { cursor: pointer; touch-action: none; }
+#cover {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: rgba(10, 10, 12, .78); border-radius: 4px; text-align: center; padding: 20px;
+}
+#cover.hidden { display: none; }
+#message { max-width: 260px; }
+#status { color: var(--soft); font-size: 13px; margin-top: 8px; min-height: 18px; }
+
+table { border-collapse: collapse; width: 100%; }
+td { padding: 3px 0; color: var(--soft); }
+td:first-child { color: var(--text); width: 70px; }
+kbd {
+  display: inline-block; min-width: 22px; text-align: center; margin-right: 3px;
+  background: #30333b; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px;
+  padding: 0 5px; font: 12px/18px inherit; color: var(--text);
+}
+body.dragging #screens { outline: 3px dashed var(--main); outline-offset: 6px; }
+
+/* Inside the community site (?embed=1): only the screens and a small bar. */
+body.embed aside, body.embed .brand, body.embed .actions label, body.embed #title { display: none; }
+body.embed header { padding: 6px 10px; justify-content: flex-end; background: transparent; border: 0; }
+body.embed main { padding: 0 10px 10px; }
+body.embed #screens { height: calc(100vh - 80px); }
+body.embed .button { padding: 4px 10px; font-size: 13px; }
+
+/* Buttons for touch screens */
+#pad { display: none; }
+/* Narrow windows: the lists go under the screens. */
+@media (max-width: 760px) {
+  main { flex-direction: column; padding: 8px; }
+  aside#help { display: none; }
+  aside#list { width: auto; max-height: 120px; order: 2; }
+}
+/* Phones and tablets (touch screens): smaller screens and the buttons below them. */
+@media (pointer: coarse) {
+  main { flex-direction: column; padding: 8px; }
+  aside#help { display: none; }
+  aside#list { width: auto; max-height: 120px; order: 2; }
+  #screens { height: auto; width: min(100%, 50vh * 256 / 394 * 1.0); }
+  body.embed #screens { height: auto; }
+  #pad { display: block; padding: 6px 14px 16px; user-select: none; -webkit-user-select: none; touch-action: none; }
+  #pad button {
+    background: #30333b; color: var(--text); border: 1px solid var(--line); border-radius: 50%;
+    font: 600 16px inherit; touch-action: none;
+  }
+  #pad button.held { background: var(--main); }
+  .shoulders { display: flex; justify-content: space-between; margin-bottom: 8px; }
+  .shoulders button { border-radius: 10px !important; width: 80px; height: 34px; }
+  .row { display: flex; align-items: center; justify-content: space-between; }
+  .dpad, .face { position: relative; width: 138px; height: 138px; }
+  .dpad button, .face button { position: absolute; width: 46px; height: 46px; }
+  .dpad button { border-radius: 8px !important; }
+  .up, .x { left: 46px; top: 0; } .down, .b { left: 46px; bottom: 0; }
+  .left, .y { left: 0; top: 46px; } .right, .a { right: 0; top: 46px; }
+  .middle { display: flex; flex-direction: column; gap: 10px; }
+  .middle .small { border-radius: 10px !important; font-size: 11px; padding: 6px 10px; }
+}

@@ -1,0 +1,52 @@
+<?xml version="1.0"?>
+<SyntaxDefinition name="ARM Assembly" extensions=".s;.asm;.arm;.inc"
+                  xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
+  <Color name="Comment" foreground="#008000" />
+  <Color name="String" foreground="#808080" />
+  <Color name="Directive" foreground="#8000FF" fontWeight="bold" />
+  <Color name="Register" foreground="#0000FF" />
+  <Color name="Instruction" foreground="#000080" fontWeight="bold" />
+  <Color name="Number" foreground="#FF8000" />
+  <Color name="Label" foreground="#A04000" fontWeight="bold" />
+
+  <RuleSet ignoreCase="true">
+    <Span color="Comment" multiline="true" begin="/\*" end="\*/" />
+    <Span color="Comment" begin="@|;|//" />
+    <Span color="String">
+      <Begin>"</Begin>
+      <End>"</End>
+      <RuleSet><Span begin="\\" end="." /></RuleSet>
+    </Span>
+
+    <Rule color="Label">^\s*[A-Za-z_.$][\w.$]*:</Rule>
+    <Rule color="Directive">\.[A-Za-z_][\w]*</Rule>
+
+    <Keywords color="Register">
+      <Word>r0</Word><Word>r1</Word><Word>r2</Word><Word>r3</Word><Word>r4</Word><Word>r5</Word>
+      <Word>r6</Word><Word>r7</Word><Word>r8</Word><Word>r9</Word><Word>r10</Word><Word>r11</Word>
+      <Word>r12</Word><Word>r13</Word><Word>r14</Word><Word>r15</Word>
+      <Word>sp</Word><Word>lr</Word><Word>pc</Word><Word>ip</Word><Word>fp</Word>
+      <Word>cpsr</Word><Word>spsr</Word>
+    </Keywords>
+
+    <Keywords color="Instruction">
+      <Word>mov</Word><Word>movs</Word><Word>mvn</Word><Word>ldr</Word><Word>ldrb</Word><Word>ldrh</Word>
+      <Word>ldrsb</Word><Word>ldrsh</Word><Word>str</Word><Word>strb</Word><Word>strh</Word>
+      <Word>ldm</Word><Word>ldmia</Word><Word>ldmfd</Word><Word>stm</Word><Word>stmia</Word><Word>stmdb</Word><Word>stmfd</Word>
+      <Word>push</Word><Word>pop</Word><Word>add</Word><Word>adds</Word><Word>adc</Word><Word>sub</Word><Word>subs</Word>
+      <Word>sbc</Word><Word>rsb</Word><Word>mul</Word><Word>mla</Word><Word>smull</Word><Word>umull</Word>
+      <Word>and</Word><Word>orr</Word><Word>eor</Word><Word>bic</Word><Word>lsl</Word><Word>lsls</Word>
+      <Word>lsr</Word><Word>lsrs</Word><Word>asr</Word><Word>ror</Word><Word>cmp</Word><Word>cmn</Word>
+      <Word>tst</Word><Word>teq</Word><Word>b</Word><Word>bl</Word><Word>bx</Word><Word>blx</Word>
+      <Word>beq</Word><Word>bne</Word><Word>bgt</Word><Word>blt</Word><Word>bge</Word><Word>ble</Word>
+      <Word>bhi</Word><Word>bls</Word><Word>bcs</Word><Word>bcc</Word><Word>bmi</Word><Word>bpl</Word>
+      <Word>swi</Word><Word>svc</Word><Word>nop</Word><Word>adr</Word><Word>mrs</Word><Word>msr</Word>
+      <Word>mcr</Word><Word>mrc</Word><Word>clz</Word><Word>qadd</Word><Word>qsub</Word>
+    </Keywords>
+
+    <!-- In these rules a bare # starts a comment, so it has to be in [ ]. -->
+    <Rule color="Number">[#]-?(0x[0-9a-fA-F]+|\d+)\b</Rule>
+    <Rule color="Instruction">\b(and|eor|sub|rsb|add|adc|sbc|rsc|tst|teq|cmp|cmn|orr|mov|bic|mvn|mul|mla|[us]mull|[us]mlal|lsl|lsr|asr|ror|rrx|ldr|str|ldrb|strb|ldrh|strh|ldrsb|ldrsh|ldrd|strd|push|pop|bl|b|bx|blx|swi|nop|adr|clz|mrs|msr|mcr|mrc|swp|swpb|q[d]?(add|sub)|smul[bt][bt]|smla[bt][bt]|(ldm|stm)(ia|ib|da|db)?)s?(eq|ne|cs|cc|mi|pl|vs|vc|hi|ls|ge|lt|gt|le)?\b</Rule>
+    <Rule color="Number">\b(0x[0-9a-fA-F]+|\d+)\b</Rule>
+  </RuleSet>
+</SyntaxDefinition>

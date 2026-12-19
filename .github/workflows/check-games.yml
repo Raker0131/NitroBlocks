@@ -1,0 +1,20 @@
+# Checks the games in every pull request (see tools/check_games.py for the rules).
+# It only reads the files; nothing from the pull request is run, and it has no write access.
+name: Check shared games
+on:
+  pull_request:
+    paths: ['community/games/**']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check the game folders
+        env:
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          BASE: origin/${{ github.base_ref }}
+        run: python3 -I tools/check_games.py --base "$BASE" --author "$AUTHOR"

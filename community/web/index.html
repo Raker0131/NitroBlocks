@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NitroBlocks Games</title>
+  <link rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="gallery.css">
+</head>
+<body>
+  <!--
+    The NitroBlocks game gallery (GitHub Pages). One page; gallery.js draws the part the address asks for:
+      #/            all games, newest first, with search
+      #/game/<id>   one game: play it, download it, remix it, its remixes
+      #/share       how to share your own game
+      #/download    how to get NitroBlocks Studio
+    gallery.json (made by NitroBlocksGallery from community/games) lists the games.
+  -->
+  <header class="top">
+    <a class="brand" href="#/"><img src="favicon.svg" alt="" width="28" height="28"><span>NitroBlocks<b>Games</b></span></a>
+    <nav>
+      <a href="#/">Games</a>
+      <a href="#/share">Share your game</a>
+      <a href="#/download">Get the Studio</a>
+    </nav>
+    <form id="search" role="search"><input name="q" type="search" placeholder="Search games" aria-label="Search games"></form>
+    <div id="account"><a id="repo" class="small" href="#" hidden>On GitHub</a></div>
+  </header>
+  <main id="page"></main>
+  <footer>Games made by the community with NitroBlocks Studio · <a href="#/share">Rules and how to share</a></footer>
+  <script src="gallery.js"></script>
+</body>
+</html>

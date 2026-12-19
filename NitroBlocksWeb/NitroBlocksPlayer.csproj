@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <!-- The NitroBlocks web player: the Studio's DS emulator, built for web browsers (WebAssembly).
+       The emulator's code is NOT copied here: it is shared with the Studio from ../NitroBlocks/Nds. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <RootNamespace>NitroBlocks.Web</RootNamespace>
+    <!-- Translate the emulator to WebAssembly ahead of time (needs: dotnet workload install wasm-tools). Much faster than without. -->
+    <RunAOTCompilation>true</RunAOTCompilation>
+    <WasmEnableSIMD>true</WasmEnableSIMD>
+    <EmccCompileOptimizationFlag>-O3</EmccCompileOptimizationFlag>
+    <EmccLinkOptimizationFlag>-O3</EmccLinkOptimizationFlag>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../NitroBlocks/Nds/Emu/*.cs;../NitroBlocks/Nds/ImaAdpcm.cs;../NitroBlocks/Nds/Code/Disassembler.cs" LinkBase="Shared" />
+  </ItemGroup>
+</Project>

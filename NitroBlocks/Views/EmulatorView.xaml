@@ -1,0 +1,129 @@
+<UserControl x:Class="NitroBlocks.Views.EmulatorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Focusable="True" FocusVisualStyle="{x:Null}" Background="#2D2F33"
+             PreviewKeyDown="View_KeyDown" PreviewKeyUp="View_KeyUp" LostKeyboardFocus="View_LostFocus"
+             MouseDown="View_MouseDown">
+    <UserControl.Resources>
+        <Style x:Key="FlagButton" TargetType="Button">
+            <Setter Property="Width" Value="30"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="Margin" Value="0,0,4,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="6">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="#3A3D44"/></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Background="#24262A" Padding="8,5">
+            <DockPanel>
+                <TextBlock x:Name="Fps" DockPanel.Dock="Right" Foreground="#9AA0A6" FontSize="11" VerticalAlignment="Center"/>
+                <!-- Like Scratch: the green flag, pause and stop over the stage -->
+                <StackPanel x:Name="FlagButtons" DockPanel.Dock="Left" Orientation="Horizontal" Margin="0,0,10,0">
+                    <Button x:Name="FlagButton" Style="{DynamicResource FlagButton}" ToolTip="Green flag: start the game from the beginning (F5)" Click="Flag_Click">
+                        <Path Data="M3,1 L3,19 M3,2 C7,0 9,4 13,2 C15,1 16,1 17,1.5 L17,10.5 C13,9 11,13 7,11 C5,10 4,10 3,10.5" Stroke="#3CB55A" StrokeThickness="2" Fill="#4CC96A" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="20" Height="20"/>
+                    </Button>
+                    <Button x:Name="FlagPauseButton" Style="{DynamicResource FlagButton}" ToolTip="Pause / go on" Click="FlagPause_Click" IsEnabled="False">
+                        <StackPanel Orientation="Horizontal">
+                            <Rectangle Width="5" Height="16" Fill="#FFAB19" RadiusX="1" RadiusY="1"/>
+                            <Rectangle Width="5" Height="16" Fill="#FFAB19" RadiusX="1" RadiusY="1" Margin="4,0,0,0"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="FlagStopButton" Style="{DynamicResource FlagButton}" ToolTip="Stop" Click="Stop_Click" IsEnabled="False">
+                        <Path Data="M5,0 L11,0 L16,5 L16,11 L11,16 L5,16 L0,11 L0,5 Z" Fill="#EC5959" Stroke="#B84848" StrokeThickness="1" Width="16" Height="16"/>
+                    </Button>
+                </StackPanel>
+                <TextBlock x:Name="Title" Text="DS Emulator" FontWeight="SemiBold" Foreground="#E6E6E6" TextTrimming="CharacterEllipsis"/>
+            </DockPanel>
+        </Border>
+        <StackPanel DockPanel.Dock="Bottom" Margin="8,4,8,8">
+            <Viewbox StretchDirection="DownOnly" Stretch="Uniform">
+            <StackPanel x:Name="MainButtons" Orientation="Horizontal" HorizontalAlignment="Center">
+                <Button x:Name="RunButton" Style="{DynamicResource EmuButton}" ToolTip="Run the open game (F5)" Click="Run_Click">
+                    <TextBlock Style="{DynamicResource Ico}" Text="&#xE768;" FontSize="14" Foreground="#5BD37F"/>
+                </Button>
+                <Button x:Name="PauseButton" Style="{DynamicResource EmuButton}" ToolTip="Pause" Click="Pause_Click" IsEnabled="False">
+                    <TextBlock Style="{DynamicResource Ico}" Text="&#xE769;" FontSize="14"/>
+                </Button>
+                <Button x:Name="StepButton" Style="{DynamicResource EmuButton}" ToolTip="Next picture (F7): while paused, runs the game one picture further. The glowing blocks show where each script is." Click="Step_Click" IsEnabled="False">
+                    <TextBlock Style="{DynamicResource Ico}" Text="&#xE893;" FontSize="14"/>
+                </Button>
+                <Button x:Name="StopButton" Style="{DynamicResource EmuButton}" ToolTip="Stop" Click="Stop_Click" IsEnabled="False">
+                    <TextBlock Style="{DynamicResource Ico}" Text="&#xE71A;" FontSize="14" Foreground="#FF7A7A"/>
+                </Button>
+                <Button x:Name="RestartButton" Style="{DynamicResource EmuButton}" ToolTip="Restart the game (picks up your latest edits)" Click="Restart_Click" IsEnabled="False">
+                    <TextBlock Style="{DynamicResource Ico}" Text="&#xE72C;" FontSize="14"/>
+                </Button>
+                <Button x:Name="ShotButton" Style="{DynamicResource EmuButton}" ToolTip="Save a screenshot of both screens" Click="Shot_Click" IsEnabled="False">
+                    <TextBlock Style="{DynamicResource Ico}" Text="&#xE722;" FontSize="14"/>
+                </Button>
+                <Button x:Name="PlayerButton" Style="{DynamicResource EmuButton}" ToolTip="Add a player: opens another DS next to this one, for games with Multiplayer blocks" Click="Player_Click">
+                    <TextBlock Style="{DynamicResource Ico}" Text="&#xE716;" FontSize="14"/>
+                </Button>
+                <Button x:Name="PlugButton" Style="{DynamicResource EmuButton}" ToolTip="Memory card and microphone of this DS" Click="Plug_Click">
+                    <TextBlock Style="{DynamicResource Ico}" Text="&#xE7F1;" FontSize="14"/>
+                </Button>
+                <Button Style="{DynamicResource EmuButton}" ToolTip="Variables: watch every variable and list of the game while it runs (Ctrl+Shift+V)" Click="Watch_Click">
+                    <TextBlock Style="{DynamicResource Ico}" Text="&#xE9D9;" FontSize="14"/>
+                </Button>
+                <Button Style="{DynamicResource EmuButton}" ToolTip="Memory Finder: find and change numbers in the running game (Ctrl+M)" Click="Find_Click">
+                    <TextBlock Style="{DynamicResource Ico}" Text="&#xE71E;" FontSize="14"/>
+                </Button>
+                <Button Style="{DynamicResource EmuButton}" ToolTip="Debugger: stop the game and walk through its code (Ctrl+Shift+D)" Click="Debug_Click">
+                    <TextBlock Style="{DynamicResource Ico}" Text="&#xEBE8;" FontSize="14"/>
+                </Button>
+            </StackPanel>
+            </Viewbox>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,6,0,0">
+                <TextBlock x:Name="SpeedLabel" Text="Speed" Foreground="#9AA0A6" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                <ComboBox x:Name="SpeedBox" Width="82" SelectedIndex="1" SelectionChanged="Speed_Changed" Focusable="False">
+                    <ComboBoxItem Tag="0.5">50%</ComboBoxItem>
+                    <ComboBoxItem Tag="1">100%</ComboBoxItem>
+                    <ComboBoxItem Tag="2">200%</ComboBoxItem>
+                    <ComboBoxItem Tag="0">As fast as possible</ComboBoxItem>
+                </ComboBox>
+                <CheckBox x:Name="SoundBox" Content="Sound" IsChecked="True" Foreground="#C8CCD0" VerticalAlignment="Center"
+                          Margin="12,0,0,0" Focusable="False" Click="Sound_Click"/>
+            </StackPanel>
+            <TextBlock x:Name="Message" Foreground="#9AA0A6" HorizontalAlignment="Center" TextAlignment="Center"
+                       TextWrapping="Wrap" Margin="0,6,0,0" FontSize="11"
+                       Text="Press Run to play your game, or open a DS game (Ctrl+R)."/>
+            <TextBlock x:Name="KeysHelp" Foreground="#6E747A" HorizontalAlignment="Center" TextAlignment="Center"
+                       TextWrapping="Wrap" Margin="0,4,0,0" FontSize="10.5" Cursor="Hand" Background="Transparent" ToolTip="Click to change the keys, or to set up a controller"/>
+        </StackPanel>
+        <Viewbox Stretch="Uniform" Margin="12,10,12,6">
+            <Border Background="#3A3D42" CornerRadius="14" Padding="14" BorderBrush="#50545A" BorderThickness="1">
+                <StackPanel>
+                    <Border x:Name="TopFrame" Background="Black" Width="262" Height="198" BorderBrush="#16181A" BorderThickness="3">
+                        <Grid>
+                            <Image x:Name="TopImage" Width="256" Height="192" RenderOptions.BitmapScalingMode="NearestNeighbor"/>
+                            <TextBlock x:Name="TopLabel" Text="TOP SCREEN" Foreground="#4A4F55" FontSize="11"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Grid>
+                    </Border>
+                    <Border Height="14" Background="#303338" Margin="-14,10,-14,10"/>
+                    <Border Background="Black" Width="262" Height="198" BorderBrush="#16181A" BorderThickness="3">
+                        <Grid x:Name="TouchArea" Width="256" Height="192" Background="Transparent" Cursor="Pen"
+                              MouseLeftButtonDown="Touch_Down" MouseMove="Touch_Move" MouseLeftButtonUp="Touch_Up">
+                            <Image x:Name="BottomImage" Width="256" Height="192" RenderOptions.BitmapScalingMode="NearestNeighbor"/>
+                            <TextBlock x:Name="BottomLabel" Text="TOUCH SCREEN" Foreground="#4A4F55" FontSize="11" IsHitTestVisible="False"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </Viewbox>
+    </DockPanel>
+</UserControl>
