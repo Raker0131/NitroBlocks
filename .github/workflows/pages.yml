@@ -20,6 +20,8 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
+      - name: Use .NET 8 (GitHub's machines also have newer versions)
+        run: dotnet new globaljson --force --sdk-version "$(dotnet --list-sdks | grep '^8\.' | tail -1 | cut -d' ' -f1)"
       - name: Install the WebAssembly tools (for the web player)
         run: dotnet workload install wasm-tools
       - name: Build the web player
