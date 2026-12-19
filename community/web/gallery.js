@@ -40,7 +40,7 @@ function avatar(name, big) {
 
 /** A maker's name, linking to their GitHub profile when it looks like a GitHub name. */
 function maker(name) {
-  if (!name) return el('span', {}, 'NitroBlocks');
+  if (!name || name === 'NitroBlocks') return el('span', {}, 'NitroBlocks');   // the example games: not a GitHub account
   return /^[A-Za-z0-9-]{1,39}$/.test(name) ? el('a', { href: 'https://github.com/' + enc(name), rel: 'noopener', target: '_blank' }, name) : el('span', {}, name);
 }
 
