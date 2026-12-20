@@ -119,7 +119,7 @@ function pageShare() {
       el('li', {}, 'Open your game in NitroBlocks Studio and press ', el('b', {}, 'File › Share Online'), '.'),
       el('li', {}, 'The first time, press ', el('b', {}, 'Sign in with GitHub'), ', sign in on GitHub and type the code the Studio shows. The Studio never sees your password.'),
       el('li', {}, 'Type a title and how to play, then press ', el('b', {}, 'Share'), '. The Studio sends your game to GitHub by itself.'),
-      el('li', {}, 'A robot checks the files in a minute. When a maintainer approves it, your game appears here.')),
+      el('li', {}, 'A robot checks the files. If they're all right, your game appears here a few minutes later, by itself.')),
     el('h2', {}, 'By hand'),
     el('p', {}, 'Make a folder in ', upload ? el('a', { href: upload, target: '_blank', rel: 'noopener' }, 'community/games') : el('code', {}, 'community/games'),
       ' named with small letters, numbers and - (for example ', el('code', {}, 'space-race'), '), with ', el('code', {}, 'game.nds'), ', ', el('code', {}, 'project.nbgame'), ' and ', el('code', {}, 'info.json'), '. See CONTRIBUTING.md in the repository for what goes in info.json.'),

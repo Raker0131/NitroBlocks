@@ -1,0 +1,38 @@
+# Puts shared games in the gallery by themselves: when "Check shared games" passes on a pull request, this merges it
+# and rebuilds the gallery website.
+#
+# Safety: nothing from the pull request is run here (it isn't even checked out). A pull request is only merged when
+#   - the check passed on exactly the commit being merged (a push after the check can't sneak in), and
+#   - every changed file is inside community/games/, and nothing is deleted.
+# Anything else (changes to the program, deleting a game) waits for a maintainer, as before.
+name: Publish shared games
+on:
+  workflow_run:
+    workflows: ["Check shared games"]
+    types: [completed]
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+jobs:
+  publish:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Merge the game if it only adds or changes games
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -eu
+          pr=$(gh pr list -R "$REPO" --state open --limit 200 --json number,headRefOid --jq ".[] | select(.headRefOid == \"$SHA\") | .number" | head -1)
+          if [ -z "$pr" ]; then echo "No open pull request for $SHA (already merged or closed)."; exit 0; fi
+          files=$(gh api --paginate "repos/$REPO/pulls/$pr/files" --jq '.[] | "\(.status) \(.filename)"')
+          echo "$files"
+          if echo "$files" | grep -qv '^[a-z]* community/games/'; then echo "Pull request #$pr changes more than games: a maintainer decides."; exit 0; fi
+          if echo "$files" | grep -q '^removed '; then echo "Pull request #$pr deletes something: a maintainer decides."; exit 0; fi
+          gh pr merge "$pr" -R "$REPO" --squash --match-head-commit "$SHA"
+          gh pr comment "$pr" -R "$REPO" --body "Thanks for sharing! The robot checked your game and it's going into the gallery now. It shows up there in a few minutes."
+          # A merge made by this robot doesn't start other robots by itself, so start the gallery rebuild here.
+          gh workflow run pages.yml -R "$REPO"

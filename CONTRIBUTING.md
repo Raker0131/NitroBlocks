@@ -3,7 +3,7 @@
 ## Share a game
 
 Games in the [gallery](https://raker0131.github.io/NitroBlocks/) live in this repository, in `community/games/`. You send a game
-with a **pull request**: a suggested change that a maintainer checks and approves. You need a free
+with a **pull request**: a suggested change, which a robot checks and then adds to the gallery by itself. You need a free
 [GitHub account](https://github.com/signup). GitHub asks that you are 13 or older; younger makers can ask a parent
 or teacher to share for them.
 
@@ -13,8 +13,9 @@ or teacher to share for them.
 2. Press **Sign in with GitHub** (only the first time). GitHub opens in your browser: sign in there, type the code
    the Studio shows, and press **Authorize**. The Studio never sees your password.
 3. Type the title and how to play, and press **Share**. The Studio sends your game to GitHub as a pull request.
-4. A robot checks the files within a few minutes, and says in the pull request if something needs fixing. When a
-   maintainer has tried your game and approved it, it shows up in the gallery. GitHub tells you by email.
+4. A robot checks the files within a few minutes. If they're all right, it adds your game, and it shows up in the
+   gallery a few minutes later. If something needs fixing, the robot says what in the pull request.
+   GitHub tells you by email either way.
 
 You can sign out in **View › Settings › Sharing** or the **File** menu. To take away the Studio's access completely, go to
 GitHub's **Settings › Applications › Authorized OAuth Apps**.
@@ -60,15 +61,21 @@ Put exactly these three files in it:
 - You may only change your own game's folder. To change someone else's game, remix it.
 - Each file is at most 32 MB.
 
-Maintainers can remove any game. To report a problem with a game, press **Report** on its page.
+Games go into the gallery without a person looking first, so please follow the rules. Maintainers remove games that
+break them. To report a problem with a game, press **Report** on its page.
 
-## For maintainers: approving a game
+## For maintainers
 
-1. Open the pull request. The **Check shared games** robot must be green.
-2. Download the `game.nds` from the pull request (**Files changed › ⋯ › View file › Download**) and play it in NitroBlocks
-   Studio (**File › Open**). Read the title and instructions.
-3. If it follows the rules, **Merge** it. The gallery rebuilds itself in a few minutes.
-4. A pull request that also changes files outside `community/games/` needs a careful look: it changes the program.
+- **How games get in:** when the **Check shared games** robot passes, the **Publish shared games** robot merges the pull
+  request and rebuilds the gallery. It only does that when every changed file is inside `community/games/` and nothing is
+  deleted. Anything else (changes to the program, deleting a game) waits for you: look at it carefully, then **Merge**
+  or **Close** it.
+- **Someone whose GitHub account is brand new** needs you to press **Approve and run** on their first pull request
+  (GitHub's protection against spam accounts). After that it's automatic.
+- **Removing a game:** delete its folder in `community/games/` on GitHub (open the folder's files, **⋯ › Delete file**)
+  and commit. The gallery rebuilds itself.
+- **Turning automatic publishing off:** in the repository's **Actions** tab, pick **Publish shared games** and choose
+  **⋯ › Disable workflow**. Then you merge games by hand (**Merge status › Merge pull request**).
 
 ## Helping with NitroBlocks itself
 
