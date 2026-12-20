@@ -850,8 +850,10 @@ public partial class MainWindow : Window, IRomHost
 
     void FileMenu_SubmenuOpened(object sender, RoutedEventArgs e)
     {
-        CommunitySignOutItem.Visibility = Community.Current.SignedIn ? Visibility.Visible : Visibility.Collapsed;
-        CommunitySignOutItem.Header = Community.Current.SignedIn ? $"Sign Out of the Community ({Community.Current.Name!.Replace("_", "__")})" : "Sign Out";
+        var gh = GitHubShare.Current;
+        CommunitySignOutItem.Visibility = Community.Current.SignedIn || gh.SignedIn ? Visibility.Visible : Visibility.Collapsed;
+        CommunitySignOutItem.Header = gh.SignedIn ? $"Sign Out of GitHub ({gh.Name!.Replace("_", "__")})"
+            : Community.Current.SignedIn ? $"Sign Out of the Community ({Community.Current.Name!.Replace("_", "__")})" : "Sign Out";
         RecentMenu.Items.Clear();
         int n = 1;
         foreach (var path in _settings.RecentFiles)

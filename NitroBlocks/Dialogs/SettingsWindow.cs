@@ -88,7 +88,8 @@ public sealed partial class SettingsWindow : Window
             Head("Online games", "Where File › Browse Online Games and Share Online go: a NitroBlocks game gallery on GitHub, or a NitroBlocks Community site."),
             Field("Address", () => _s.CommunitySite, v => _s.CommunitySite = v,
                 v => Uri.TryCreate(v, UriKind.Absolute, out var u) && (u.Scheme == "http" || u.Scheme == "https") ? null : "The address should start with https:// (or http://)"),
-            Field("Your GitHub name (for sharing to a gallery)", () => _s.CommunityGitHubName ?? "", v => _s.CommunityGitHubName = v.Length > 0 ? v : null,
+            GitHubAccount(),
+            Field("Your GitHub name (for sharing to a gallery by hand)", () => _s.CommunityGitHubName ?? "", v => _s.CommunityGitHubName = v.Length > 0 ? v : null,
                 v => v.Length == 0 || System.Text.RegularExpressions.Regex.IsMatch(v, "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$") ? null : "GitHub names are letters, numbers and -"));
 
         var reset = new Button { Content = "Back to how it was at first", Padding = new Thickness(10, 4, 10, 4), HorizontalAlignment = HorizontalAlignment.Left };
@@ -147,6 +148,30 @@ public sealed partial class SettingsWindow : Window
         c.Click += (_, _) => Use(() => set(c.IsChecked == true));
         _fill.Add(() => c.IsChecked = get());
         return c;
+    }
+
+    /// <summary>Sign in with GitHub, or who you're signed in as and Sign out.</summary>
+    UIElement GitHubAccount()
+    {
+        var gh = GitHubShare.Current;
+        var text = new TextBlock { VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 10, 0) };
+        var button = new Button { Padding = new Thickness(10, 4, 10, 4), VerticalAlignment = VerticalAlignment.Center };
+        void Show()
+        {
+            text.Text = gh.SignedIn ? $"Signed in to GitHub as {gh.Name}. Share Online sends games by itself."
+                : gh.Ready ? "Sign in with GitHub, and Share Online sends your games to the gallery by itself."
+                : "This copy of the Studio can't sign in to GitHub.";
+            button.Content = gh.SignedIn ? "Sign out" : "Sign in with GitHub";
+            button.IsEnabled = gh.SignedIn || gh.Ready;
+        }
+        button.Click += (_, _) =>
+        {
+            if (gh.SignedIn) gh.SignOut(); else GitHubSignInWindow.Run(this, gh);
+            Show(); Fill();
+        };
+        _fill.Add(Show);
+        DockPanel.SetDock(button, Dock.Right);
+        return new DockPanel { Margin = new Thickness(0, 0, 0, 14), Children = { button, text } };
     }
 
     /// <summary>A line of text. It's used when it's right (check gives null), else check's message shows under it.</summary>

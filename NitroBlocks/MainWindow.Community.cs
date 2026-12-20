@@ -22,7 +22,14 @@ public partial class MainWindow
         if (gallery != null)
         {
             // A GitHub gallery: make the files and open GitHub's upload page.
-            if (GalleryShareWindow.Run(this, _gameTab.Project, () => _gameTab.Build(), gallery, _settings) is { } w)
+            var w = GalleryShareWindow.Run(this, _gameTab.Project, () => _gameTab.Build(), gallery, _settings);
+            if (w?.PullRequest is { } pr)
+            {
+                if (MessageBox.Show(this, $"“{_gameTab.Project.Title}” is sent to the gallery.\n\nA maintainer will try it and add it; GitHub tells you by email when that happens.\n\nOpen its page on GitHub (where you can follow along)?",
+                        "Shared", MessageBoxButton.YesNo, MessageBoxImage.Information) == MessageBoxResult.Yes)
+                    CommunityLook.OpenInBrowser(pr);
+            }
+            else if (w != null)
                 MessageBox.Show(this, $"Your game's files are in:\n{w.Folder}\n\nGitHub's upload page is open in your web browser:\n1. Drag the three files onto it.\n2. Press \"Propose changes\", then \"Create pull request\".\n\nA maintainer will try your game and add it to the gallery.",
                     "Almost shared", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
@@ -42,5 +49,9 @@ public partial class MainWindow
         if (BrowseWindow.Run(this, Community.Current) is { } p) OpenProject(p.Respace(), null);
     }
 
-    async void CommunitySignOut_Click(object sender, RoutedEventArgs e) => await Community.Current.SignOut();
+    async void CommunitySignOut_Click(object sender, RoutedEventArgs e)
+    {
+        if (GitHubShare.Current.SignedIn) GitHubShare.Current.SignOut();
+        if (Community.Current.SignedIn) await Community.Current.SignOut();
+    }
 }

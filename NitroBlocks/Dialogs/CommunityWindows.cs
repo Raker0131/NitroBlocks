@@ -375,9 +375,81 @@ public sealed class BrowseWindow : Window
 }
 
 /// <summary>
-/// File › Share Online when the address is a GitHub game gallery: there's no server to send to, so this makes the game's
-/// folder (game.nds, project.nbgame, info.json) in Documents\NitroBlocks Shares and opens GitHub's upload page for it.
-/// The person drags the files there and proposes the change (a pull request); a maintainer approves it.
+/// "Sign in with GitHub": shows the code from GitHub's device flow (GitHubShare) for the person to type on github.com,
+/// where they sign in themselves, then waits until GitHub says yes. The Studio never sees the password.
+/// </summary>
+public sealed class GitHubSignInWindow : Window
+{
+    readonly TextBlock _code = CommunityLook.Text("…", 28, true);
+    readonly TextBlock _state = CommunityLook.Text("Asking GitHub for a code…", 12, false, CommunityLook.Soft);
+    readonly TextBlock _error = CommunityLook.Text("", 12, false, CommunityLook.Bad);
+    readonly Button _open = CommunityLook.Btn("Copy the code and open GitHub", true);
+    readonly CancellationTokenSource _stop = new();
+    readonly GitHubShare _gh;
+    GitHubShare.DeviceCode? _device;
+
+    /// <summary>For tests: called with the code once it shows (the test then says yes on its pretend GitHub). Pages aren't opened then.</summary>
+    internal static Action<GitHubSignInWindow, string>? Shown;
+    internal string ErrorText => _error.Text;
+
+    GitHubSignInWindow(Window? owner, GitHubShare gh)
+    {
+        _gh = gh;
+        CommunityLook.Dress(this, owner, "Sign in with GitHub");
+        SizeToContent = SizeToContent.Height; Width = 420; ResizeMode = ResizeMode.NoResize;
+        _code.HorizontalAlignment = HorizontalAlignment.Center; _code.Margin = new Thickness(0, 12, 0, 12);
+        _code.FontFamily = new FontFamily("Consolas");
+        _open.IsEnabled = false; _open.Margin = new Thickness(0);
+        _open.HorizontalAlignment = HorizontalAlignment.Center;
+        _open.Click += (_, _) =>
+        {
+            if (_device == null) return;
+            try { Clipboard.SetText(_device.Code); } catch { }
+            CommunityLook.OpenInBrowser(_device.Page);
+        };
+        var cancel = CommunityLook.Btn("Cancel"); cancel.IsCancel = true;
+        Content = new StackPanel
+        {
+            Margin = new Thickness(16),
+            Children =
+            {
+                CommunityLook.Text("1. Press the button: GitHub opens in your web browser.\n2. Sign in to GitHub there (or make a free account).\n3. Paste or type this code, then press Authorize.", 12),
+                _code, _open,
+                new Border { Height = 10 }, _state, _error,
+                CommunityLook.Text("NitroBlocks Studio never sees your password. It can only suggest changes to public projects, like sharing your games.", 11, false, CommunityLook.Soft),
+                new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0), Children = { cancel } },
+            },
+        };
+        Closed += (_, _) => _stop.Cancel();
+        Loaded += async (_, _) => await Run();
+    }
+
+    async Task Run()
+    {
+        try
+        {
+            _device = await _gh.StartSignIn();
+            _code.Text = _device.Code;
+            _open.IsEnabled = true;
+            _open.Focus();
+            _state.Text = "Waiting for you to say yes on GitHub…";
+            Shown?.Invoke(this, _device.Code);
+            await _gh.FinishSignIn(_device, _stop.Token);
+            DialogResult = true;
+        }
+        catch (OperationCanceledException) { }
+        catch (CommunityError ex) { _state.Text = ""; _error.Text = ex.Message; _open.IsEnabled = false; }
+    }
+
+    /// <summary>Signs in; true when it worked.</summary>
+    public static bool Run(Window? owner, GitHubShare gh) => new GitHubSignInWindow(owner, gh).ShowDialog() == true;
+}
+
+/// <summary>
+/// File › Share Online when the address is a GitHub game gallery.
+/// Signed in with GitHub: the Studio sends the game itself, as a pull request (GitHubShare.Share), and gives back its page.
+/// Not signed in: it makes the game's folder (game.nds, project.nbgame, info.json) in Documents\NitroBlocks Shares and
+/// opens GitHub's upload page, where the person drags the files and proposes the change.
 /// Your own game (same GitHub name as its author) keeps its folder, so it's an update; anyone else's becomes a remix.
 /// </summary>
 public sealed class GalleryShareWindow : Window
@@ -387,26 +459,32 @@ public sealed class GalleryShareWindow : Window
     readonly TextBox _about = new() { Padding = new Thickness(4), AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, Height = 100, MaxLength = 4000, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
     readonly TextBlock _what = CommunityLook.Text("", 12);
     readonly TextBlock _error = CommunityLook.Text("", 12, false, CommunityLook.Bad);
-    readonly Button _go = CommunityLook.Btn("Make the files", true);
+    readonly TextBlock _progress = CommunityLook.Text("", 12, false, CommunityLook.Soft);
+    readonly StackPanel _who = new();
+    readonly Button _go = CommunityLook.Btn("Share", true);
     readonly GameProject _project;
     readonly Func<BuildResult?> _build;
     readonly GalleryIndex _gallery;
     readonly AppSettings _settings;
+    readonly GitHubShare _gh;
     readonly OnlineGame? _from;
 
     /// <summary>The folder the files were put in.</summary>
     public string? Folder { get; private set; }
-    /// <summary>The GitHub page that was opened for uploading them.</summary>
+    /// <summary>Not signed in: the GitHub page that was opened for uploading them.</summary>
     public string? UploadPage { get; private set; }
+    /// <summary>Signed in: the page of the pull request that asks for the game to be added.</summary>
+    public string? PullRequest { get; private set; }
 
-    /// <summary>For tests: the GitHub name to type, and press the button as soon as the window is open. Pages aren't opened then.</summary>
+    /// <summary>For tests: the GitHub name to type (when not signed in), and press the button as soon as the window is open. Pages aren't opened then.</summary>
     internal static string? AutoShareAs;
     internal static string? FolderForTest;
     internal static Action<GalleryShareWindow>? Shown;
+    internal string ErrorText => _error.Text;
 
-    GalleryShareWindow(Window? owner, GameProject project, Func<BuildResult?> build, GalleryIndex gallery, AppSettings settings)
+    GalleryShareWindow(Window? owner, GameProject project, Func<BuildResult?> build, GalleryIndex gallery, AppSettings settings, GitHubShare gh)
     {
-        _project = project; _build = build; _gallery = gallery; _settings = settings;
+        _project = project; _build = build; _gallery = gallery; _settings = settings; _gh = gh;
         CommunityLook.Dress(this, owner, "Share Online (GitHub gallery)");
         SizeToContent = SizeToContent.Height; Width = 470; ResizeMode = ResizeMode.NoResize;
         _github.Text = settings.CommunityGitHubName ?? "";
@@ -416,34 +494,67 @@ public sealed class GalleryShareWindow : Window
         _github.TextChanged += (_, _) => Explain();
         var cancel = CommunityLook.Btn("Cancel"); cancel.IsCancel = true;
         _go.IsDefault = true;
-        _go.Click += (_, _) => Go();
+        _go.Click += async (_, _) => await Go();
         Content = new StackPanel
         {
             Margin = new Thickness(16),
             Children =
             {
-                CommunityLook.Text("Games are shared through GitHub. The Studio makes your game's files, then opens GitHub so you can send them. A maintainer approves new games before they show up.", 12, false, CommunityLook.Soft),
-                Label("Your GitHub name"), _github,
+                CommunityLook.Text("Games are shared through GitHub. A maintainer tries new games before they show up in the gallery.", 12, false, CommunityLook.Soft),
+                _who,
                 _what,
                 Label("Title"), _title,
                 Label("Instructions (how to play)"), _about,
                 CommunityLook.Text("Don't put your real name, school or photos in it. Only share your own games or remixes.", 11, false, CommunityLook.Soft),
-                _error,
+                _error, _progress,
                 new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0), Children = { _go, cancel } },
             },
         };
-        Explain();
-        Loaded += (_, _) =>
+        ShowWho();
+        Loaded += async (_, _) =>
         {
-            (_github.Text.Length == 0 ? _github : _title).Focus();
+            (_gh.SignedIn || _github.Text.Length > 0 ? _title : _github).Focus();
             Shown?.Invoke(this);
-            if (AutoShareAs != null) { _github.Text = AutoShareAs; Go(); }
+            if (AutoShareAs != null) { if (!_gh.SignedIn) _github.Text = AutoShareAs; await Go(); }
         };
     }
 
     static TextBlock Label(string s) => new() { Text = s, Margin = new Thickness(0, 10, 0, 4), FontWeight = FontWeights.SemiBold };
 
-    bool Mine => _from != null && _from.Owner.Equals(_github.Text.Trim(), StringComparison.OrdinalIgnoreCase);
+    /// <summary>Signed in: who you are, and Sign out. Not signed in: Sign in with GitHub, or your GitHub name for sharing by hand.</summary>
+    void ShowWho()
+    {
+        _who.Children.Clear();
+        if (_gh.SignedIn)
+        {
+            var line = new TextBlock { Margin = new Thickness(0, 10, 0, 0), TextWrapping = TextWrapping.Wrap };
+            var signOut = new System.Windows.Documents.Hyperlink(new System.Windows.Documents.Run("Sign out"));
+            signOut.Click += (_, _) => { _gh.SignOut(); ShowWho(); };
+            line.Inlines.Add("Signed in to GitHub as "); line.Inlines.Add(new System.Windows.Documents.Run(_gh.Name) { FontWeight = FontWeights.SemiBold });
+            line.Inlines.Add(". "); line.Inlines.Add(signOut);
+            _who.Children.Add(line);
+            _go.Content = "Share";
+        }
+        else
+        {
+            if (_gh.Ready)
+            {
+                var signIn = CommunityLook.Btn("Sign in with GitHub", true);
+                signIn.Margin = new Thickness(0, 10, 0, 0); signIn.HorizontalAlignment = HorizontalAlignment.Left;
+                signIn.Click += (_, _) => { if (GitHubSignInWindow.Run(this, _gh)) { _github.Text = _gh.Name ?? ""; ShowWho(); Explain(); } };
+                _who.Children.Add(signIn);
+                _who.Children.Add(CommunityLook.Text("Signed in, the Studio sends your game by itself. Or share by hand: type your GitHub name, and the Studio makes the files and opens GitHub's upload page.", 11, false, CommunityLook.Soft));
+            }
+            else _who.Children.Add(CommunityLook.Text("The Studio makes your game's files, then opens GitHub so you can send them.", 11, false, CommunityLook.Soft));
+            _who.Children.Add(Label("Your GitHub name"));
+            _who.Children.Add(_github);
+            _go.Content = "Make the files";
+        }
+        Explain();
+    }
+
+    string Who => _gh.SignedIn ? _gh.Name! : _github.Text.Trim();
+    bool Mine => _from != null && _from.Owner.Equals(Who, StringComparison.OrdinalIgnoreCase);
 
     void Explain()
     {
@@ -466,21 +577,22 @@ public sealed class GalleryShareWindow : Window
         return name;
     }
 
-    void Go()
+    async Task Go()
     {
         _error.Text = "";
-        var who = _github.Text.Trim();
+        var who = Who;
         if (!System.Text.RegularExpressions.Regex.IsMatch(who, "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$")) { _error.Text = "Type your GitHub name (letters, numbers and -). No account yet? Make one at github.com."; return; }
         if (_title.Text.Trim().Length == 0) { _error.Text = "Give your game a title."; return; }
         if (_gallery.Repo.Length == 0) { _error.Text = "This gallery doesn't say which GitHub repository it belongs to."; return; }
         _settings.CommunityGitHubName = who;
         _settings.Save();
+        string label = (string)_go.Content;
         _go.IsEnabled = false; _go.Content = "Building…";
         var built = _build();
-        _go.IsEnabled = true; _go.Content = "Make the files";
-        if (built == null) { _error.Text = "The game couldn't be built, so it can't be shared yet."; return; }
+        if (built == null) { _go.IsEnabled = true; _go.Content = label; _error.Text = "The game couldn't be built, so it can't be shared yet."; return; }
 
-        string folder = Mine ? _from!.Key! : FolderName(_title.Text, _gallery.Games.Select(g => g.Key!));
+        bool update = Mine;
+        string folder = update ? _from!.Key! : FolderName(_title.Text, _gallery.Games.Select(g => g.Key!));
         var copy = _project.Copy();
         copy.OnlineId = null; copy.GalleryId = null;   // the gallery writes it in when people download it
         var info = new System.Text.Json.Nodes.JsonObject
@@ -488,20 +600,42 @@ public sealed class GalleryShareWindow : Window
             ["title"] = _title.Text.Trim(),
             ["author"] = who,
             ["about"] = _about.Text.Trim(),
-            ["remixOf"] = _from != null && !Mine ? _from.Key : null,
-            ["added"] = Mine && _from!.Added.Length > 0 ? _from.Added : DateTime.Now.ToString("yyyy-MM-dd"),
+            ["remixOf"] = _from != null && !update ? _from.Key : null,
+            ["added"] = update && _from!.Added.Length > 0 ? _from.Added : DateTime.Now.ToString("yyyy-MM-dd"),
+        };
+        var files = new Dictionary<string, byte[]>
+        {
+            ["game.nds"] = built.Rom,
+            ["project.nbgame"] = copy.ToBytes(),
+            ["info.json"] = System.Text.Encoding.UTF8.GetBytes(info.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true })),
         };
         var root = FolderForTest ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "NitroBlocks Shares");
         var dir = Path.Combine(root, folder);
         try
         {
             Directory.CreateDirectory(dir);
-            File.WriteAllBytes(Path.Combine(dir, "game.nds"), built.Rom);
-            File.WriteAllBytes(Path.Combine(dir, "project.nbgame"), copy.ToBytes());
-            File.WriteAllText(Path.Combine(dir, "info.json"), info.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
+            foreach (var (name, bytes) in files) File.WriteAllBytes(Path.Combine(dir, name), bytes);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { _error.Text = "Couldn't write the files: " + ex.Message; return; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _go.IsEnabled = true; _go.Content = label; _error.Text = "Couldn't write the files: " + ex.Message; return;
+        }
         Folder = dir;
+
+        if (_gh.SignedIn)
+        {
+            _go.Content = "Sharing…";
+            try { PullRequest = await _gh.Share(_gallery.Repo, folder, files, _title.Text.Trim(), update, s => _progress.Text = s); }
+            catch (CommunityError ex)
+            {
+                _go.IsEnabled = true; _go.Content = label; _progress.Text = "";
+                _error.Text = ex.Message;
+                ShowWho();   // signed out if GitHub stopped accepting the key
+                return;
+            }
+            DialogResult = true;
+            return;
+        }
         UploadPage = $"{_gallery.Repo}/upload/main/community/games/{folder}";
         if (AutoShareAs == null)
         {
@@ -511,10 +645,10 @@ public sealed class GalleryShareWindow : Window
         DialogResult = true;
     }
 
-    /// <summary>Makes the files and opens GitHub; returns the folder, or null.</summary>
-    public static GalleryShareWindow? Run(Window? owner, GameProject project, Func<BuildResult?> build, GalleryIndex gallery, AppSettings settings)
+    /// <summary>Shares the game (signed in) or makes the files and opens GitHub (not); returns the window, or null.</summary>
+    public static GalleryShareWindow? Run(Window? owner, GameProject project, Func<BuildResult?> build, GalleryIndex gallery, AppSettings settings, GitHubShare? gh = null)
     {
-        var w = new GalleryShareWindow(owner, project, build, gallery, settings);
+        var w = new GalleryShareWindow(owner, project, build, gallery, settings, gh ?? GitHubShare.Current);
         return w.ShowDialog() == true ? w : null;
     }
 }

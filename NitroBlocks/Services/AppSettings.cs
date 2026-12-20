@@ -48,6 +48,9 @@ public sealed class AppSettings
     public string? CommunityToken { get; set; }
     /// <summary>The GitHub name games are shared under, when the address is a GitHub game gallery.</summary>
     public string? CommunityGitHubName { get; set; }
+    /// <summary>"Sign in with GitHub": GitHub's key, locked with Windows' encryption for this Windows user (see GitHubShare), and the account's number.</summary>
+    public string? CommunityGitHubKey { get; set; }
+    public long? CommunityGitHubId { get; set; }
 
     /// <summary>The emulator's memory card is in the slot. See <see cref="CardFolder"/>.</summary>
     public bool CardIn { get; set; } = true;

@@ -10,13 +10,18 @@ or teacher to share for them.
 ### The easy way: NitroBlocks Studio
 
 1. In NitroBlocks Studio, open your game and press **File › Share Online**.
-2. Type your **GitHub name**, the title, and how to play. Press **Make the files**.
-3. The Studio puts three files in `Documents\NitroBlocks Shares\<your-game>` and opens GitHub's upload page in your browser.
-   (If GitHub asks, sign in, and press **Fork this repository**.)
-4. Drag the **three files** from that folder onto the GitHub page.
-5. Press **Propose changes**, then **Create pull request**.
-6. A robot checks the files within a few minutes, and says in the pull request if something needs fixing. When a
-   maintainer has tried your game and approved it, it shows up in the gallery.
+2. Press **Sign in with GitHub** (only the first time). GitHub opens in your browser: sign in there, type the code
+   the Studio shows, and press **Authorize**. The Studio never sees your password.
+3. Type the title and how to play, and press **Share**. The Studio sends your game to GitHub as a pull request.
+4. A robot checks the files within a few minutes, and says in the pull request if something needs fixing. When a
+   maintainer has tried your game and approved it, it shows up in the gallery. GitHub tells you by email.
+
+You can sign out in **View › Settings › Sharing** or the **File** menu. To take away the Studio's access completely, go to
+GitHub's **Settings › Applications › Authorized OAuth Apps**.
+
+Without signing in, the Studio can also make the three files for you (type your GitHub name instead): it puts them in
+`Documents\NitroBlocks Shares\<your-game>` and opens GitHub's upload page, where you drag them in and press
+**Propose changes**, then **Create pull request**.
 
 To **update** your game later, share it again from the Studio: it uses the same folder, so it replaces the old version.
 

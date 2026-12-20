@@ -36,7 +36,7 @@ Copy it to your console's memory card the way you copy other homebrew games, and
 ## 5. Share and remix games
 
 - **File › Browse Online Games** lists the games in the gallery. **Open** one to change it.
-- **File › Share Online** prepares your game for the gallery and opens GitHub to send it. See [CONTRIBUTING.md](CONTRIBUTING.md#share-a-game).
+- **File › Share Online** sends your game to the gallery. The first time, press **Sign in with GitHub**. See [CONTRIBUTING.md](CONTRIBUTING.md#share-a-game).
 
 The Studio looks for the gallery at the address in **View › Settings › Sharing**. That's the gallery website of this
 repository, or a NitroBlocks Community server if someone runs one.

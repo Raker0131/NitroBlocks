@@ -21,7 +21,7 @@ public static class SelfTestCommunity
         for (int i = 0; i < rounds; i++) Application.Current.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
     }
 
-    static void Picture(Window w, string name)
+    internal static void Picture(Window w, string name)
     {
         if (Environment.GetEnvironmentVariable("NB_PICS") is not { Length: > 0 } dir || w.Content is not FrameworkElement root) return;
         var m = root.Margin;   // the content's margin is part of the window, so the picture includes it
@@ -64,6 +64,7 @@ public static class SelfTestCommunity
     public static void Run(Action<string, bool> Check)
     {
         Gallery(Check);
+        SelfTestGitHub.Run(Check);
         Site(Check);
     }
 
