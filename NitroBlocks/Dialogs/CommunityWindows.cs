@@ -500,7 +500,7 @@ public sealed class GalleryShareWindow : Window
             Margin = new Thickness(16),
             Children =
             {
-                CommunityLook.Text("Games are shared through GitHub. A maintainer tries new games before they show up in the gallery.", 12, false, CommunityLook.Soft),
+                CommunityLook.Text("Games are shared through GitHub. A robot checks each game, then puts it in the gallery by itself.", 12, false, CommunityLook.Soft),
                 _who,
                 _what,
                 Label("Title"), _title,

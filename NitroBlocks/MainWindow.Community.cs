@@ -25,12 +25,12 @@ public partial class MainWindow
             var w = GalleryShareWindow.Run(this, _gameTab.Project, () => _gameTab.Build(), gallery, _settings);
             if (w?.PullRequest is { } pr)
             {
-                if (MessageBox.Show(this, $"“{_gameTab.Project.Title}” is sent to the gallery.\n\nA maintainer will try it and add it; GitHub tells you by email when that happens.\n\nOpen its page on GitHub (where you can follow along)?",
+                if (MessageBox.Show(this, $"“{_gameTab.Project.Title}” is sent to the gallery.\n\nA robot checks it, and if it's all right, it shows up in the gallery a few minutes later. GitHub tells you by email.\n\nOpen its page on GitHub (where you can follow along)?",
                         "Shared", MessageBoxButton.YesNo, MessageBoxImage.Information) == MessageBoxResult.Yes)
                     CommunityLook.OpenInBrowser(pr);
             }
             else if (w != null)
-                MessageBox.Show(this, $"Your game's files are in:\n{w.Folder}\n\nGitHub's upload page is open in your web browser:\n1. Drag the three files onto it.\n2. Press \"Propose changes\", then \"Create pull request\".\n\nA maintainer will try your game and add it to the gallery.",
+                MessageBox.Show(this, $"Your game's files are in:\n{w.Folder}\n\nGitHub's upload page is open in your web browser:\n1. Drag the three files onto it.\n2. Press \"Propose changes\", then \"Create pull request\".\n\nA robot checks your game, and if it's all right, it shows up in the gallery a few minutes later.",
                     "Almost shared", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
