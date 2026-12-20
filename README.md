@@ -42,3 +42,4 @@ NitroBlocks Studio tests itself: `NitroBlocksStudio.exe --selftest results.txt` 
 - NitroBlocks is for making **your own** games. Don't share games, characters or music made by companies.
 - NitroBlocks is free software under the [GNU General Public License v3](LICENSE): you may use, change and share it,
   and changed versions you share must stay free under the same license.
+
