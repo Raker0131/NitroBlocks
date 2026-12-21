@@ -687,7 +687,7 @@ public sealed class GameView : UserControl
     void AddSpriteMenu()
     {
         if (AddSpriteMenuForTest?.IsOpen == true) return;
-        var m = Menu(("2D sprite", () => { }), ("Upload a picture…", UploadSprite), ("Paint a new one", () =>
+        var m = Menu(("2D sprite", () => { }), ("Choose from the library…", SpriteFromLibrary), ("Upload a picture…", UploadSprite), ("Paint a new one", () =>
         {
             _tab.AddSprite(new Sprite { Name = "Sprite1", Costumes = { Costume.From("costume", CostumesPanel.Blank(32, 32)) } });
             ShowPage(1);
@@ -909,6 +909,16 @@ public sealed class GameView : UserControl
             m.Items.Add(i);
         }
         return m;
+    }
+
+    void SpriteFromLibrary()
+    {
+        if (Library.LibraryWindow.Ask(Window.GetWindow(this), Library.LibraryKind.Sprite) is not Library.LibrarySprite pick) return;
+        var s = pick.MakeSprite();
+        if (s.Costumes.Sum(c => GameBuilder.CostumeBytes(c.Image.Width, c.Image.Height)) > CostumesPanel.Room(_tab.Project)) { Tell($"There's no room for {pick.Name}'s costumes. Delete or shrink some costumes first."); return; }
+        _tab.AddSprite(s);
+        ShowPage(1);
+        Tell($"Added {s.Name} with {s.Costumes.Count} costume{(s.Costumes.Count == 1 ? "" : "s")} and no code. Give it some blocks on the Code page.");
     }
 
     void UploadSprite()

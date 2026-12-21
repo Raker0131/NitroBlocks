@@ -39,6 +39,9 @@ NitroBlocks Studio tests itself: `NitroBlocksStudio.exe --selftest results.txt` 
 
 - Everything here was made for NitroBlocks. There is **no Nintendo code**: the emulator starts games with its own small
   stand-in for the DS's start-up code.
+- The Studio has a **library** of more than 100 ready-made 2D sprites (with walking and other costumes, and no code)
+  and more than 100 sounds, and it can **record sounds** from your microphone. The library's pictures and sounds are
+  drawn and made by NitroBlocks' own code, so you may use them in any game you share.
 - NitroBlocks is for making **your own** games. Don't share games, characters or music made by companies.
 - NitroBlocks is free software under the [GNU General Public License v3](LICENSE): you may use, change and share it,
   and changed versions you share must stay free under the same license.

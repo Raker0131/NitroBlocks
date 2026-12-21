@@ -307,6 +307,7 @@ public static class SelfTest
             if (Take("30 SelfTestGame.Sections")) SelfTestGame.Sections(Check);
             if (Take("41 SelfTestGame.Rally")) SelfTestGame.Rally(Check);
             if (Take("42 SelfTestCommunity.Run")) SelfTestCommunity.Run(Check);
+            if (Take("43 SelfTestLibrary.Run")) SelfTestLibrary.Run(Check);
             if (Take("31 SelfTestGame.EverythingGame")) SelfTestGame.EverythingGame(Check);
             if (Take("32 SelfTestGame.NewBlockGames")) SelfTestGame.NewBlockGames(Check);
             if (Take("33 SelfTestGame.Together")) SelfTestGame.Together(Check);

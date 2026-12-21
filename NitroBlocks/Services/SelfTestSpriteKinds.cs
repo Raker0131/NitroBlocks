@@ -57,7 +57,7 @@ static partial class SelfTestGame
             bool open = menu.IsOpen;
             menu.IsOpen = false;
             Check($"sprite kinds: the add-sprite button shows its menu when the mouse is on it (open: {open}): {string.Join(" | ", items)}",
-                open && items.SequenceEqual(new[] { "# 2D sprite", "Upload a picture…", "Paint a new one", "# 3D sprite", "Upload a 3D model…", "Pick a built-in 3D model…", "# Either", "Load a sprite file (.nbsprite)…" }));
+                open && items.SequenceEqual(new[] { "# 2D sprite", "Choose from the library…", "Upload a picture…", "Paint a new one", "# 3D sprite", "Upload a 3D model…", "Pick a built-in 3D model…", "# Either", "Load a sprite file (.nbsprite)…" }));
 
             // ---- a model has to be in the game's Models before a block can pick it
             tab.Load(Starter(), null); Pump();

@@ -184,6 +184,8 @@ public abstract class AssetPanel : UserControl
     /// <summary>One line in the menu of the round button.</summary>
     protected void AddWay(string text, Action act, string? tip = null) => _ways.Add((text, act, tip, null));
     protected void AddWays(string text, string tip, Func<IEnumerable<MenuItem>> more) => _ways.Add((text, null, tip, more));
+    internal string[] WaysForTest => _ways.Select(w => w.Item1).ToArray();
+    internal void WayForTest(string text) => _ways.First(w => w.Item1 == text).Item2!();
 
     /// <summary>The ways to add one, in a menu next to something else (the Stage's round button).</summary>
     public void AddMenu(UIElement at) => AskAdd(at);
@@ -359,6 +361,7 @@ public sealed class CostumesPanel : AssetPanel
 
     public CostumesPanel(GameTab tab) : base(tab)
     {
+        AddWay("Choose from the library…", FromLibrary, "Ready-made pictures: animals, people, food, things, letters…");
         AddWay("Upload a picture…", () => AskUpload(ImageLoader.Filter), "PNG, JPG, GIF… You choose the part to use, its center and its size. Animated GIFs can play by themselves.");
         AddWay("Paint a new one", () => Add(new[] { Costume.From("costume", Blank(32, 32)) }, "Paint a costume"));
         _paint.AddAct("\uE740", "Size", "Change the size of the picture's canvas (256 × 256 at most)", Resize);
@@ -370,6 +373,15 @@ public sealed class CostumesPanel : AssetPanel
         _paint.Painted += img => { if (Index >= 0) Replace(img, _paint.Center); };
         _paint.CenterMoved += c => { int i = Index; if (i >= 0) Tab.Edit(() => Tab.Sprite.Costumes[i] = Costume.From(Tab.Sprite.Costumes[i].Name, Tab.Sprite.Costumes[i].Image, c)); };
         Right.Children.Add(new Grid { Children = { _paint, _none } });
+    }
+
+    void FromLibrary()
+    {
+        if (Tab.Sprite == Tab.Project.Stage) { Tab.Tell("The Stage has backdrops instead of costumes. Pick a sprite first."); return; }
+        if (Library.LibraryWindow.Ask(Window.GetWindow(this), Library.LibraryKind.Costume) is not Library.LibraryCostume pick) return;
+        var c = pick.Make();
+        if (GameBuilder.CostumeBytes(c.Image.Width, c.Image.Height) > Room(Tab.Project)) { Tab.Tell($"There's no room for another {c.Image.Width} × {c.Image.Height} costume. Delete or shrink some costumes first."); return; }
+        Add(new[] { c }, "");
     }
 
     public static Img Blank(int w, int h, uint c = 0) { var p = new uint[w * h]; Array.Fill(p, c); return new Img(w, h, p); }
@@ -665,6 +677,11 @@ public sealed class SoundsPanel : AssetPanel
 
     public SoundsPanel(GameTab tab) : base(tab)
     {
+        AddWay("Choose from the library…", () =>
+        {
+            if (Library.LibraryWindow.Ask(Window.GetWindow(this), Library.LibraryKind.Sound) is Library.LibrarySound s) PutIfRoom(s.MakeSound());
+        }, "Ready-made sounds: game sounds, instruments, drums, nature, machines and tunes");
+        AddWay("Record a sound…", () => { if (Library.RecordWindow.Ask(Window.GetWindow(this)) is { } s) PutIfRoom(s); }, "Records from your microphone (up to 15 seconds), then you cut off the start and end");
         AddWay("Upload a sound…", () => AskUpload(AudioTools.Filter), "WAV, MP3, OGG, FLAC… You can cut and change it first, and choose how many KB it takes.");
         _edit.ChangeSize = Adjust;
         Right.Children.Add(_edit);
@@ -748,6 +765,12 @@ public sealed class SoundsPanel : AssetPanel
     }
 
     protected override void Use(string[] files) => Put(SoundWindow.Ask(Window.GetWindow(this)!, files, RoomPicker.Memory(Tab.Project)));
+
+    public void PutIfRoom(GameSound s)
+    {
+        if (s.GameBytes > RoomPicker.Memory(Tab.Project)) { Tab.Tell($"There's no room for {s.Name} ({RoomPicker.Words(s.GameBytes)}). Delete or shrink some sounds, backdrops or models first."); return; }
+        Put(new List<GameSound> { s });
+    }
 
     public void Put(List<GameSound> made)
     {
